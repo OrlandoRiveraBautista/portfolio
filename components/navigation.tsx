@@ -1,150 +1,154 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
+import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import { MenuIcon } from "@animateicons/react/lucide/menu-icon";
+import { Button, Drawer, buttonVariants, useOverlayState } from "@heroui/react";
+import { ThemeToggle } from "./theme-toggle";
 
-const navLinks = [
-  { href: "#about", label: "About" },
-  { href: "#strengths", label: "Strengths" },
-  { href: "#work", label: "Work" },
-  { href: "#process", label: "Process" },
-  { href: "#contact", label: "Contact" },
+export const navLinks = [
+  { id: "about", label: "About" },
+  { id: "strengths", label: "Strengths" },
+  { id: "work", label: "Work" },
+  { id: "process", label: "Process" },
 ];
 
-const Navigation = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+function useActiveSection() {
+  const [active, setActive] = useState("");
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    // Track whichever section crosses the middle of the viewport.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      },
+      { rootMargin: "-45% 0px -54% 0px" }
+    );
+    document
+      .querySelectorAll("main section")
+      .forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
   }, []);
 
+  return active;
+}
+
+function MobileMenu() {
+  const menu = useOverlayState();
+
+  const goTo = (id: string) => {
+    menu.close();
+    // Wait for the drawer to release the scroll lock before moving the page.
+    window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView();
+      window.history.pushState(null, "", `#${id}`);
+    }, 260);
+  };
+
   return (
-    <>
-      <motion.header
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
-        className={cn(
-          "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
-          isScrolled
-            ? "bg-background/80 backdrop-blur-xl border-b border-border"
-            : "bg-transparent"
-        )}
+    <div className="md:hidden">
+      <Button isIconOnly variant="ghost" id="menu-button" aria-label="Open menu" onPress={menu.open}>
+        <MenuIcon size={20} className="inline-flex" />
+      </Button>
+      <Drawer.Backdrop
+        isOpen={menu.isOpen}
+        onOpenChange={menu.setOpen}
+        variant="blur"
       >
-        <nav className="container">
-          <div className="flex items-center justify-between h-16 md:h-20">
-            {/* Logo */}
-            <a
-              href="#"
-              className="text-lg font-bold text-foreground hover:text-accent transition-colors"
-            >
-              ORB<span className="text-accent">;</span>
-            </a>
-
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-1">
-              {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="px-4 py-2 text-sm text-foreground-muted hover:text-foreground transition-colors rounded-lg hover:bg-border/50"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </div>
-
-            {/* CTA Button */}
-            <div className="hidden md:block">
-              <Button size="sm" asChild>
-                <a href="#contact">Let&apos;s Talk</a>
-              </Button>
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 text-foreground-muted hover:text-foreground transition-colors"
-              aria-label="Toggle menu"
-            >
-              {isMobileMenuOpen ? (
-                <X className="w-6 h-6" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
-            </button>
-          </div>
-        </nav>
-      </motion.header>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 md:hidden"
-          >
-            {/* Backdrop */}
-            <div
-              className="absolute inset-0 bg-background/95 backdrop-blur-xl"
-              onClick={() => setIsMobileMenuOpen(false)}
-            />
-
-            {/* Menu Content */}
-            <motion.nav
-              initial={{ y: -20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -20, opacity: 0 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
-              className="relative pt-24 px-6"
-            >
-              <div className="flex flex-col gap-2">
-                {navLinks.map((link, index) => (
-                  <motion.a
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    initial={{ x: -20, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    transition={{ delay: 0.1 + index * 0.05 }}
-                    className="text-2xl font-medium text-foreground py-3 border-b border-border hover:text-accent transition-colors"
+        <Drawer.Content placement="right">
+          <Drawer.Dialog>
+            <Drawer.CloseTrigger />
+            <Drawer.Header>
+              <Drawer.Heading>Menu</Drawer.Heading>
+            </Drawer.Header>
+            <Drawer.Body>
+              <nav className="flex flex-col gap-1">
+                {navLinks.map((link) => (
+                  <Button
+                    key={link.id}
+                    variant="ghost"
+                    size="lg"
+                    className="w-full justify-start"
+                    onPress={() => goTo(link.id)}
                   >
                     {link.label}
-                  </motion.a>
+                  </Button>
                 ))}
-              </div>
-
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.4 }}
-                className="mt-8"
-              >
-                <Button size="lg" className="w-full" asChild>
-                  <a href="#contact" onClick={() => setIsMobileMenuOpen(false)}>
-                    Let&apos;s Talk
-                  </a>
-                </Button>
-              </motion.div>
-            </motion.nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+              </nav>
+            </Drawer.Body>
+            <Drawer.Footer>
+              <Button size="lg" className="w-full" onPress={() => goTo("contact")}>
+                Get in touch
+              </Button>
+            </Drawer.Footer>
+          </Drawer.Dialog>
+        </Drawer.Content>
+      </Drawer.Backdrop>
+    </div>
   );
-};
+}
 
-export { Navigation };
+export function Navigation() {
+  const active = useActiveSection();
+  const [isScrolled, setIsScrolled] = useState(false);
+  const { scrollY } = useScroll();
 
+  useMotionValueEvent(scrollY, "change", (y) => setIsScrolled(y > 16));
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3">
+      <div
+        className={`mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full border pl-5 pr-2 transition-[box-shadow,border-color] duration-300 ${
+          isScrolled
+            ? "material border-border shadow-overlay"
+            : "border-transparent"
+        }`}
+      >
+        <a href="#top" className="rounded-md text-lg font-semibold tracking-tight">
+          ORB<span className="text-accent">;</span>
+        </a>
+
+        <nav className="hidden items-center md:flex">
+          {navLinks.map((link) => (
+            <a
+              key={link.id}
+              href={`#${link.id}`}
+              aria-current={active === link.id ? "location" : undefined}
+              className={`relative rounded-full px-4 py-2 text-sm transition-colors ${
+                active === link.id
+                  ? "text-foreground"
+                  : "text-muted hover:text-foreground"
+              } ${isScrolled ? "" : "bg-default/60"}`}
+            >
+              {active === link.id && (
+                <motion.span
+                  layoutId="nav-active"
+                  className="absolute inset-0 rounded-full bg-default"
+                  transition={{ type: "spring", bounce: 0, duration: 0.35 }}
+                />
+              )}
+              {/* Above the pill while it slides past from a neighbouring link */}
+              <span className="relative z-10">{link.label}</span>
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          <a
+            href="#contact"
+            className={buttonVariants({
+              variant: "tertiary",
+              className: "hidden md:inline-flex",
+            })}
+          >
+            Get in touch
+          </a>
+          <MobileMenu />
+        </div>
+      </div>
+    </header>
+  );
+}

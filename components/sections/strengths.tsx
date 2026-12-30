@@ -1,152 +1,96 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Layers, Paintbrush, Cloud, Zap, Heart } from "lucide-react";
-import { Section, SectionHeader } from "@/components/ui/section";
-import { Card } from "@/components/ui/card";
+import { useIconHover } from "@animateicons/react";
+import { CloudIcon } from "@animateicons/react/lucide/cloud-icon";
+import { HeartIcon } from "@animateicons/react/lucide/heart-icon";
+import { LayersIcon } from "@animateicons/react/lucide/layers-icon";
+import { PaintbrushIcon } from "@animateicons/react/lucide/paintbrush-icon";
+import { ZapIcon } from "@animateicons/react/lucide/zap-icon";
+import { Card } from "@heroui/react";
+import type { AnimatedIcon } from "../action-link";
+import { PillLink } from "../pill-link";
+import { Section, SectionIntro } from "../section";
+import { cascade, Rise } from "../entrance";
 
-const strengths = [
+type Strength = {
+  icon: AnimatedIcon;
+  title: string;
+  description: string;
+};
+
+const strengths: Strength[] = [
   {
-    icon: Layers,
-    title: "Full-Stack & Product Engineering",
+    icon: LayersIcon,
+    title: "Full-stack product engineering",
     description:
-      "From frontend UX to backend architecture, I build systems end-to-end. No handoffs, no gaps—just cohesive products that work.",
+      "I build the frontend and the backend, with no handoffs between them.",
   },
   {
-    icon: Paintbrush,
-    title: "UI/UX with Engineering Taste",
+    icon: PaintbrushIcon,
+    title: "UI/UX design",
     description:
-      "Interfaces that are intuitive, performant, and built to scale. Design decisions informed by technical constraints and user needs.",
+      "I design interfaces around what users need and what the technology allows.",
   },
   {
-    icon: Cloud,
-    title: "Scalable Infrastructure",
+    icon: CloudIcon,
+    title: "Scalable infrastructure",
     description:
-      "Thoughtful architecture using modern cloud tooling and APIs. Systems designed to grow gracefully under pressure.",
+      "I use cloud services and APIs to build systems that hold up as they grow.",
   },
   {
-    icon: Zap,
-    title: "Rapid Learning & Execution",
+    icon: ZapIcon,
+    title: "Fast learning",
     description:
-      "I learn fast, test quickly, and ship reliably. New tech stacks, unfamiliar domains—I adapt and deliver.",
+      "I pick up new stacks and unfamiliar domains, test early and ship.",
   },
   {
-    icon: Heart,
-    title: "Mission-Driven Development",
+    icon: HeartIcon,
+    title: "Mission-driven work",
     description:
-      "Technology as a tool for meaningful, real-world change. I build because it matters, not just because I can.",
+      "I build software to make a real difference in people's lives.",
   },
 ];
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
+function StrengthCard({ strength }: { strength: Strength }) {
+  const { ref, triggerProps } = useIconHover();
+  const Icon = strength.icon;
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: [0.4, 0, 0.2, 1] as const,
-    },
-  },
-};
-
-const Strengths = () => {
   return (
-    <Section id="strengths" className="relative overflow-hidden">
-      {/* Function signature decoration - responsive */}
-      <motion.div
-        className="absolute right-4 md:right-8 top-20 md:top-24 font-mono text-[9px] md:text-[11px] text-accent/15 pointer-events-none select-none"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 1, delay: 0.3 }}
-      >
-        {/* Mobile version - compact */}
-        <div className="sm:hidden">
-          <div className="text-accent/25">fn build() {"{"}</div>
-          <div className="ml-2 text-accent/15">return 🚀;</div>
-          <div className="text-accent/20">{"}"}</div>
-        </div>
-        {/* Desktop version - full */}
-        <div className="hidden sm:block">
-          <div className="text-accent/25">function</div>
-          <div className="ml-2 text-accent/20">buildGreatSoftware(</div>
-          <div className="ml-4 text-accent/15">skills,</div>
-          <div className="ml-4 text-accent/15">passion,</div>
-          <div className="ml-4 text-accent/15">purpose</div>
-          <div className="ml-2 text-accent/20">) {"{"}</div>
-          <div className="ml-4 text-accent/15">return impact;</div>
-          <div className="ml-2 text-accent/20">{"}"}</div>
-        </div>
-      </motion.div>
+    <div className="h-full" {...triggerProps}>
+      <Card className="h-full gap-0 p-7">
+        <span aria-hidden className="h-0.5 w-full rounded-full bg-accent" />
+        <Icon ref={ref} size={26} className="mt-8 inline-flex self-start text-accent" />
+        <h3 className="mt-5 text-xl font-bold tracking-[-0.02em]">
+          {strength.title}
+        </h3>
+        <p className="mt-2 leading-relaxed text-muted">{strength.description}</p>
+      </Card>
+    </div>
+  );
+}
 
-      {/* Import statement decoration - responsive */}
-      <motion.div
-        className="absolute left-4 md:left-8 bottom-16 md:bottom-24 font-mono text-[8px] md:text-[10px] text-accent/12 pointer-events-none select-none"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8, delay: 0.5 }}
+export function Strengths() {
+  return (
+    <Section id="strengths">
+      <SectionIntro
+        label="Strengths"
+        title="What I bring to a product"
+        lead="I build the frontend and the backend."
+        body="Interface design, infrastructure and delivery too."
       >
-        <div className="hidden sm:block">import {"{"} expertise {"}"} from &apos;./experience&apos;;</div>
-        <div>import {"{"} <span className="hidden sm:inline">dedication</span><span className="sm:hidden">skill</span> {"}"} from &apos;./me&apos;;</div>
-      </motion.div>
-
-      <SectionHeader
-        eyebrow="Core Strengths"
-        title="What I Bring to the Table"
-        description="Not just skills—these are the pillars that define how I approach every project."
-      />
-
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-      >
-        {strengths.map((strength, index) => (
-          <motion.div key={strength.title} variants={itemVariants}>
-            <Card className="h-full group relative">
-              {/* Subtle line number */}
-              <span className="absolute top-4 right-4 font-mono text-[10px] text-accent/20">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <div className="flex flex-col h-full">
-                <div className="mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center group-hover:bg-accent/20 transition-colors duration-300">
-                    <strength.icon className="w-6 h-6 text-accent" />
-                  </div>
-                </div>
-                <h3 className="text-xl font-semibold text-foreground mb-3">
-                  {strength.title}
-                </h3>
-                <p className="text-foreground-muted leading-relaxed flex-grow">
-                  {strength.description}
-                </p>
-                {/* Subtle code accent */}
-                <div className="mt-4 pt-3 border-t border-border/50">
-                  <span className="font-mono text-[10px] text-accent/30">
-                    .skill[{index}]
-                  </span>
-                </div>
-              </div>
-            </Card>
-          </motion.div>
+        <PillLink href="#contact">Get in touch</PillLink>
+      </SectionIntro>
+      <div className="grid gap-4 md:grid-cols-6">
+        {strengths.map((strength, i) => (
+          <Rise
+            key={strength.title}
+            delay={cascade(i)}
+            className={i < 3 ? "md:col-span-2" : "md:col-span-3"}
+          >
+            <StrengthCard strength={strength} />
+          </Rise>
         ))}
-      </motion.div>
+      </div>
     </Section>
   );
-};
-
-export { Strengths };
+}

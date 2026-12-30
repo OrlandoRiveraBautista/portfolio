@@ -1,314 +1,179 @@
 @import "tailwindcss";
+@import "@heroui/styles";
 
-/* ===== CSS Variables ===== */
-:root {
-  /* Background colors */
-  --background: #0a0a0b;
-  --background-secondary: #111113;
-  --background-tertiary: #18181b;
+/* Brand accent and dark palette on top of HeroUI's theme.
+   Each accent passes WCAG AA against its foreground. */
+:root,
+.light {
+  --accent: oklch(0.553 0.174 38.4);
+  --accent-foreground: oklch(1 0 0);
+}
 
-  /* Text colors */
-  --foreground: #fafafa;
-  --foreground-muted: #a1a1aa;
-  --foreground-subtle: #71717a;
-
-  /* Accent - Warm Coral */
-  --accent: #f97316;
-  --accent-hover: #fb923c;
-  --accent-subtle: rgba(249, 115, 22, 0.15);
-  --accent-glow: rgba(249, 115, 22, 0.4);
-
-  /* Borders */
-  --border: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.15);
-  --border-accent: rgba(249, 115, 22, 0.5);
-
-  /* Gradients */
-  --gradient-radial: radial-gradient(
-    ellipse at center,
-    var(--accent-subtle) 0%,
-    transparent 70%
-  );
-  --gradient-spotlight: radial-gradient(
-    600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    var(--accent-subtle),
-    transparent 40%
-  );
-
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
-  --shadow-glow: 0 0 60px var(--accent-glow);
-
-  /* Typography */
-  --font-heading: var(--font-geist-sans), system-ui, sans-serif;
-  --font-body: var(--font-geist-sans), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), monospace;
-
-  /* Spacing */
-  --section-padding: clamp(4rem, 10vw, 8rem);
-  --container-max: 1200px;
-
-  /* Transitions */
-  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-base: 300ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+.dark {
+  --accent: oklch(0.7 0.205 42);
+  --accent-foreground: oklch(0.16 0.035 45);
+  --background: oklch(0.155 0.002 60);
+  --surface: oklch(0.205 0.003 60);
+  --surface-secondary: oklch(0.235 0.004 60);
+  --default: oklch(0.26 0.004 60);
+  --field-background: oklch(0.245 0.004 60);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-background-secondary: var(--background-secondary);
-  --color-background-tertiary: var(--background-tertiary);
-  --color-foreground: var(--foreground);
-  --color-foreground-muted: var(--foreground-muted);
-  --color-foreground-subtle: var(--foreground-subtle);
-  --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-subtle: var(--accent-subtle);
-  --color-border: var(--border);
-  --color-border-hover: var(--border-hover);
-  --color-border-accent: var(--border-accent);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-display: var(--font-bebas), Impact, sans-serif;
 }
 
-/* ===== Base Styles ===== */
-* {
-  box-sizing: border-box;
-}
+@layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
 
-html {
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  body {
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-body);
-  line-height: 1.6;
-  overflow-x: hidden;
-}
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
 
-/* ===== Selection ===== */
-::selection {
-  background: var(--accent);
-  color: white;
-}
+  p {
+    text-wrap: pretty;
+  }
 
-/* ===== Scrollbar ===== */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
+  a:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
 
-::-webkit-scrollbar-track {
-  background: var(--background-secondary);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--foreground-subtle);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--foreground-muted);
-}
-
-/* Thin scrollbar utility */
-.scrollbar-thin::-webkit-scrollbar {
-  width: 4px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 2px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: var(--border-hover);
-}
-
-/* ===== Focus Styles ===== */
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* ===== Typography ===== */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
-/* ===== Background Patterns ===== */
-.bg-grid {
-  background-image: linear-gradient(
-      rgba(249, 115, 22, 0.08) 1px,
-      transparent 1px
-    ),
-    linear-gradient(90deg, rgba(249, 115, 22, 0.08) 1px, transparent 1px);
-  background-size: 50px 50px;
-}
-
-.bg-noise {
-  position: relative;
-}
-
-.bg-noise::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  opacity: 0.03;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* ===== Gradient Text ===== */
-.text-gradient {
-  background: linear-gradient(
-    135deg,
-    var(--foreground) 0%,
-    var(--foreground-muted) 100%
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.text-gradient-accent {
-  background: linear-gradient(
-    135deg,
-    var(--accent) 0%,
-    var(--accent-hover) 100%
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* ===== Glow Effects ===== */
-.glow {
-  box-shadow: var(--shadow-glow);
-}
-
-.glow-text {
-  text-shadow: 0 0 40px var(--accent-glow);
-}
-
-/* ===== Card Spotlight Effect ===== */
-.card-spotlight {
-  position: relative;
-  background: var(--background-secondary);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  overflow: hidden;
-}
-
-.card-spotlight::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--gradient-spotlight);
-  opacity: 0;
-  transition: opacity var(--transition-base);
-  pointer-events: none;
-}
-
-.card-spotlight:hover::before {
-  opacity: 1;
-}
-
-/* ===== Link Underline Animation ===== */
-.link-underline {
-  position: relative;
-  text-decoration: none;
-}
-
-.link-underline::after {
-  content: "";
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
-  height: 2px;
-  background: var(--accent);
-  transition: width var(--transition-base);
-}
-
-.link-underline:hover::after {
-  width: 100%;
-}
-
-/* ===== Section Divider ===== */
-.section-divider {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--border), transparent);
-}
-
-/* ===== Animated Border Gradient ===== */
-@property --angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-.border-gradient {
-  position: relative;
-  background: var(--background-secondary);
-  border-radius: 16px;
-}
-
-.border-gradient::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  background: conic-gradient(
-    from var(--angle),
-    transparent 70%,
-    var(--accent) 100%
-  );
-  border-radius: inherit;
-  z-index: -1;
-  animation: rotate-gradient 6s linear infinite;
-}
-
-@keyframes rotate-gradient {
-  to {
-    --angle: 360deg;
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-foreground);
   }
 }
 
-/* ===== Container ===== */
-.container {
-  width: 100%;
-  max-width: var(--container-max);
-  margin: 0 auto;
-  padding: 0 1.5rem;
-}
+@layer components {
+  /* Translucent chrome: content scrolls underneath.
+     Write only the unprefixed backdrop-filter. The build adds -webkit- itself, and
+     writing both by hand made it drop the standard property. */
+  .material {
+    background: color-mix(in oklab, var(--background) 72%, transparent);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
 
-@media (min-width: 640px) {
-  .container {
-    padding: 0 2rem;
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .material {
+      background: var(--background);
+      backdrop-filter: none;
+    }
+  }
+
+  /* Hero backdrop, matched to the warm grade of the portrait. */
+  .hero-stage {
+    background: linear-gradient(
+      #fff9f5 0%,
+      #f7c9b2 40%,
+      #ee7a50 74%,
+      #dd4213 100%
+    );
+  }
+
+  .dark .hero-stage {
+    background: linear-gradient(
+      #0b0503 4%,
+      #5c1d0a 22%,
+      #b9400f 48%,
+      #e4571a 100%
+    );
+  }
+
+  /* The footer answers the hero: the page sinks into a sunset. */
+  .footer-stage {
+    background: linear-gradient(
+      var(--background) 0%,
+      #fbd9c6 28%,
+      #f48f62 62%,
+      #dd4213 100%
+    );
+  }
+
+  .dark .footer-stage {
+    background: linear-gradient(
+      var(--background) 0%,
+      #2a0e05 24%,
+      #7a270b 52%,
+      #c4470f 78%,
+      #ee641d 100%
+    );
+  }
+
+  /* Black cut-out with a thin warm rim where the sun catches it. */
+  .silhouette {
+    filter: brightness(0) drop-shadow(0 -1px 1px rgb(255 214 170 / 0.9))
+      drop-shadow(0 0 28px rgb(255 122 40 / 0.45));
+  }
+
+  /* Film grain, on backgrounds only. Every layer sits under the portraits and the text.
+     The tile is static, so scrolling never repaints the noise. */
+  body::after,
+  .grain::before,
+  .grain::after {
+    content: "";
+    inset: 0;
+    pointer-events: none;
+    background: url("/grain.svg");
+  }
+
+  /* The rest of the site: above the page color, below all content. */
+  body::after {
+    position: fixed;
+    z-index: -1;
+    opacity: 0.05;
+  }
+
+  /* Hero and footer. Anything with a z-index of 1 or more stays clean. */
+  .grain::before,
+  .grain::after {
+    position: absolute;
+    z-index: 0;
+  }
+
+  /* Overlay does nothing on near-black, so a faint plain layer covers the dark end. */
+  .grain::before {
+    opacity: 0.05;
+  }
+
+  .grain::after {
+    opacity: 0.38;
+    mix-blend-mode: overlay;
+  }
+
+  @media (prefers-contrast: more) {
+    body::after,
+    .grain::before,
+    .grain::after {
+      display: none;
+    }
+  }
+
+  /* The portrait fades in under the words. CSS only, so it never waits for hydration. */
+  .rise-figure {
+    animation: fade 1s ease-out both;
   }
 }
 
-@media (min-width: 1024px) {
-  .container {
-    padding: 0 3rem;
+@keyframes fade {
+  from {
+    opacity: 0;
   }
 }

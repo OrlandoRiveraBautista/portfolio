@@ -1,201 +1,122 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { 
-  Lightbulb, 
-  PenTool, 
-  Code2, 
-  Rocket,
-  MessageSquare,
-  Scale,
-  Shield
-} from "lucide-react";
-import { Section, SectionHeader } from "@/components/ui/section";
+import { useIconHover } from "@animateicons/react";
+import { ChevronDownIcon } from "@animateicons/react/lucide/chevron-down-icon";
+import { CodeXmlIcon } from "@animateicons/react/lucide/code-xml-icon";
+import { LightbulbIcon } from "@animateicons/react/lucide/lightbulb-icon";
+import { PenToolIcon } from "@animateicons/react/lucide/pen-tool-icon";
+import { RocketIcon } from "@animateicons/react/lucide/rocket-icon";
+import { Accordion } from "@heroui/react";
+import type { AnimatedIcon } from "../action-link";
+import { Section, SectionIntro } from "../section";
+import { cascade, Rise } from "../entrance";
 
-const steps = [
+type Item = { icon: AnimatedIcon; title: string; description: string };
+
+const steps: Item[] = [
   {
-    icon: Lightbulb,
+    icon: LightbulbIcon,
     title: "Think",
-    description: "Understand the problem deeply before writing any code.",
+    description: "Understand the problem before writing code.",
   },
   {
-    icon: PenTool,
+    icon: PenToolIcon,
     title: "Design",
-    description: "Map out architecture and user flows with intention.",
+    description: "Map the architecture and user flows.",
   },
   {
-    icon: Code2,
+    icon: CodeXmlIcon,
     title: "Build",
-    description: "Write clean, tested code that solves the actual problem.",
+    description: "Write tested code that solves the problem.",
   },
   {
-    icon: Rocket,
+    icon: RocketIcon,
     title: "Scale",
-    description: "Ship, measure, iterate, and grow with confidence.",
+    description: "Ship, measure and iterate.",
   },
 ];
 
 const principles = [
   {
-    icon: MessageSquare,
-    title: "Clear Communication",
-    description: "Complex technical concepts, explained simply. No jargon walls, no assumed knowledge.",
+    title: "Clear communication",
+    description: "I explain technical ideas in plain words.",
   },
   {
-    icon: Scale,
-    title: "Tradeoff Awareness",
-    description: "Every technical decision has consequences. I make them visible and deliberate.",
+    title: "Tradeoff awareness",
+    description:
+      "I tell you what a technical decision costs before we make it.",
   },
   {
-    icon: Shield,
-    title: "Ownership Mindset",
-    description: "I treat every project like it's my own product—because that's how great software gets built.",
+    title: "Ownership",
+    description: "I treat every project like my own product.",
   },
 ];
 
-const Process = () => {
+function Step({ step, number }: { step: Item; number: number }) {
+  const { ref, triggerProps } = useIconHover();
+  const Icon = step.icon;
+
   return (
-    <Section id="process" className="relative overflow-hidden">
-      {/* Git-style decoration - responsive */}
-      <motion.div
-        className="absolute left-3 md:left-6 top-24 md:top-28 font-mono text-[8px] md:text-[10px] text-accent/15 pointer-events-none select-none"
-        initial={{ opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6 }}
-      >
-        <div className="flex items-center gap-1.5 md:gap-2">
-          <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-emerald-500/40" />
-          <span>main</span>
-        </div>
-        <div className="ml-0.5 md:ml-1 border-l border-accent/20 pl-2 md:pl-3 mt-1 space-y-0.5 md:space-y-1">
-          <div className="text-accent/20 hidden sm:block">feat: ship with confidence</div>
-          <div className="text-accent/20 sm:hidden">feat: ship</div>
-          <div className="text-accent/15 hidden sm:block">refactor: iterate & improve</div>
-        </div>
-      </motion.div>
+    <div className="h-full border-t border-separator pt-5" {...triggerProps}>
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-bold tabular-nums text-accent">
+          {String(number).padStart(2, "0")}
+        </span>
+        <Icon ref={ref} size={24} className="inline-flex text-muted" />
+      </div>
+      <h3 className="mt-6 text-xl font-bold tracking-[-0.02em]">{step.title}</h3>
+      <p className="mt-2 leading-relaxed text-muted">{step.description}</p>
+    </div>
+  );
+}
 
-      {/* Pipeline operator decoration - responsive */}
-      <motion.div
-        className="absolute right-3 md:right-10 top-28 md:top-32 font-mono text-accent/15 pointer-events-none select-none"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8, delay: 0.4 }}
-      >
-        {/* Mobile version - stacked */}
-        <div className="sm:hidden text-[8px] text-right space-y-0.5">
-          <div className="text-accent/25">idea → build</div>
-          <div className="text-accent/30">→ ship 🚀</div>
-        </div>
-        {/* Desktop version - horizontal */}
-        <div className="hidden sm:flex items-center gap-2 text-[11px]">
-          <span className="text-accent/25">idea</span>
-          <motion.span
-            animate={{ opacity: [0.2, 0.5, 0.2] }}
-            transition={{ duration: 2, repeat: Infinity }}
-          >
-            |&gt;
-          </motion.span>
-          <span className="text-accent/25">build</span>
-          <motion.span
-            animate={{ opacity: [0.2, 0.5, 0.2] }}
-            transition={{ duration: 2, repeat: Infinity, delay: 0.3 }}
-          >
-            |&gt;
-          </motion.span>
-          <span className="text-accent/25">ship</span>
-          <motion.span
-            animate={{ opacity: [0.2, 0.5, 0.2] }}
-            transition={{ duration: 2, repeat: Infinity, delay: 0.6 }}
-          >
-            |&gt;
-          </motion.span>
-          <span className="text-accent/30">impact</span>
-        </div>
-      </motion.div>
+function Principle({ principle }: { principle: (typeof principles)[number] }) {
+  return (
+    <Accordion.Item id={principle.title}>
+      <Accordion.Heading>
+        <Accordion.Trigger className="py-5 text-base">
+          {principle.title}
+          <Accordion.Indicator>
+            <ChevronDownIcon size={16} isAnimated={false} />
+          </Accordion.Indicator>
+        </Accordion.Trigger>
+      </Accordion.Heading>
+      <Accordion.Panel>
+        <Accordion.Body className="text-base leading-relaxed">
+          {principle.description}
+        </Accordion.Body>
+      </Accordion.Panel>
+    </Accordion.Item>
+  );
+}
 
-      <SectionHeader
-        eyebrow="How I Work"
-        title="Process That Delivers"
-        description="Shipping great software isn't magic—it's discipline, clarity, and iteration."
+export function Process() {
+  return (
+    <Section id="process">
+      <SectionIntro
+        label="How I work"
+        title="Think, design, build, scale"
+        lead="I understand the problem before I write code."
       />
 
-      {/* Process Steps */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, margin: "-100px" }}
-        className="mb-20"
-      >
-        <div className="relative">
-          {/* Connection Line */}
-          <div className="hidden md:block absolute top-1/2 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-          
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {steps.map((step, index) => (
-              <motion.div
-                key={step.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="relative text-center"
-              >
-                <div className="relative inline-flex flex-col items-center">
-                  {/* Step Number */}
-                  <span className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-accent text-white text-xs font-bold flex items-center justify-center">
-                    {index + 1}
-                  </span>
-                  
-                  {/* Icon */}
-                  <div className="w-16 h-16 rounded-2xl bg-background-secondary border border-border flex items-center justify-center mb-4 group-hover:border-accent transition-colors">
-                    <step.icon className="w-7 h-7 text-accent" />
-                  </div>
-                  
-                  <h3 className="text-lg font-semibold text-foreground mb-2">
-                    {step.title}
-                  </h3>
-                  <p className="text-sm text-foreground-muted">
-                    {step.description}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Principles */}
-      <div className="grid md:grid-cols-3 gap-6">
-        {principles.map((principle, index) => (
-          <motion.div
-            key={principle.title}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.3 + index * 0.1 }}
-            className="relative p-6 rounded-2xl bg-background-secondary/50 border border-border hover:border-border-hover transition-all duration-300 group"
-          >
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center flex-shrink-0 group-hover:bg-accent/20 transition-colors">
-                <principle.icon className="w-5 h-5 text-accent" />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">
-                  {principle.title}
-                </h3>
-                <p className="text-sm text-foreground-muted leading-relaxed">
-                  {principle.description}
-                </p>
-              </div>
-            </div>
-          </motion.div>
+      <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((step, i) => (
+          <Rise as="li" key={step.title} delay={cascade(i)}>
+            <Step step={step} number={i + 1} />
+          </Rise>
         ))}
-      </div>
+      </ol>
+
+      <Rise className="mt-16">
+        <Accordion
+          variant="surface"
+          defaultExpandedKeys={[principles[0].title]}
+        >
+          {principles.map((principle) => (
+            <Principle key={principle.title} principle={principle} />
+          ))}
+        </Accordion>
+      </Rise>
     </Section>
   );
-};
-
-export { Process };
-
+}

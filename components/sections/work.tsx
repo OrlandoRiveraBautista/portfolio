@@ -1,312 +1,231 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ExternalLink } from "lucide-react";
-import { Section, SectionHeader } from "@/components/ui/section";
 import Image from "next/image";
+import { Card, Tabs } from "@heroui/react";
+import { PillLink } from "../pill-link";
+import { Section, SectionIntro } from "../section";
+import { cascade, Rise } from "../entrance";
 
-const projects = [
-  {
-    title: "Peseros — Urban Mobility Platform",
-    category: "Full-Stack Platform",
-    problem:
-      "Public transportation in emerging economies lacks transparency and real-time infrastructure. Millions of commuters can't track buses, plan routes, or know exact fares—leading to uncertainty, wasted time, and unreliable urban mobility.",
-    solution:
-      "Built a comprehensive transportation ecosystem: real-time GPS tracking for drivers, a consumer app showing bus locations and arrival times, transparent fare information, and an admin dashboard for fleet management. The platform connects commuters, drivers, and city planners in one unified system designed for scale across emerging markets.",
-    tech: [
-      "React",
-      "Next.js",
-      "Node.js",
-      "PostgreSQL",
-      "Real-time GPS",
-      "Mobile App (Android)",
-      "Admin Dashboard",
-    ],
-    impact:
-      "Transforming urban mobility in emerging economies while elevating driver livelihoods. Commuters track buses in real-time, plan routes with confidence, and travel with full transparency. Drivers gain better income opportunities, route optimization, and professional tools. The platform provides city planners with data-driven insights for smarter infrastructure investment, driving economic growth and raising the standard of living across communities.",
-    url: "https://www.peseros.com",
-    image: "/peseros-screenshot.png",
-    color: "from-blue-500/20 to-cyan-500/20",
-  },
-  {
-    title: "Ordinex — Universal Checkout Widget",
-    category: "SaaS Product",
-    problem:
-      "Businesses wanted to accept online orders but faced complex integrations, coding requirements, and design conflicts. Adding checkout functionality meant rebuilding entire e-commerce systems.",
-    solution:
-      "Created a one-script universal checkout widget that auto-detects products on any website using AI, adds cart functionality instantly, and integrates seamlessly without breaking existing designs. Shadow DOM isolation ensures zero style conflicts.",
-    tech: [
-      "JavaScript",
-      "AI/ML",
-      "Shadow DOM",
-      "Webhooks",
-      "Real-time Dashboard",
-      "Payment Processing",
-    ],
-    impact:
-      "Enabling businesses to accept orders in seconds, not weeks. No coding required—just paste one script tag. The widget works with any website structure, automatically detecting products and adding full checkout functionality.",
-    url: "https://ordinex.vercel.app",
-    image: "/ordinex-screenshot.png",
-    color: "from-emerald-500/20 to-teal-500/20",
-  },
-  {
-    title: "DaylyBread — AI-Powered Bible Platform",
-    category: "AI Content Platform",
-    problem:
-      "Billions of people worldwide couldn't access the Bible in their native language. Traditional platforms lacked AI-powered features, multilingual support, and accessibility for underserved faith communities.",
-    solution:
-      "Built the most accessible, AI-powered, multilingual Bible tool ever created. With over 2,000 languages and 7,000+ Bible versions, the platform unlocks a global, inclusive audience—particularly among underserved and emerging faith communities. AI features enhance understanding and engagement across all languages.",
-    tech: [
-      "AI/ML",
-      "Next.js",
-      "TypeScript",
-      "Multilingual Support",
-      "2,000+ Languages",
-      "7,000+ Versions",
-    ],
-    impact:
-      "Democratizing access to biblical content worldwide. The platform serves communities in over 2,000 languages, making scripture accessible to millions who previously had no digital access in their native tongue.",
-    url: "https://www.daylybread.com",
-    images: ["/daylybread-screenshot-1.png", "/daylybread-screenshot-2.png"],
-    color: "from-amber-500/20 to-orange-500/20",
-  },
-  {
-    title: "Molten Cloud — Media Rights Platform",
-    category: "Enterprise SaaS",
-    problem:
-      "Media and entertainment companies struggled with fragmented systems for rights, royalties, and content management. Manual processes, data silos, and lack of automation slowed operations and reduced revenue potential.",
-    solution:
-      "Built an AI-powered cloud platform that unifies rights management, automates royalty calculations with one-click processing, and streamlines content operations. The platform connects producers, distributors, and streamers in a single hub for unparalleled efficiency.",
-    tech: [
-      "AI/ML",
-      "Cloud Infrastructure",
-      "Enterprise Architecture",
-      "Workflow Automation",
-      "Data Integration",
-    ],
-    impact:
-      "Transforming media operations for companies across 6 continents. Clients report 3-5x faster delivery times, 15% staff cost reductions, and 2.5x library expansion capabilities. The platform manages billions of rights and petabytes of content.",
-    url: "https://www.moltencloud.com",
-    image: "/molten-screenshot.png",
-    color: "from-orange-500/20 to-orange-600/20",
-    note: "Team project — contributing to core platform development",
-  },
-];
+type Project = {
+  name: string;
+  summary: string;
+  category: string;
+  problem: string;
+  solution: string;
+  impact: string;
+  tech: string[];
+  url: string;
+  images: string[];
+  note?: string;
+};
 
-const Work = () => {
+const peseros: Project = {
+  name: "Peseros",
+  summary: "Urban mobility platform",
+  category: "Full-stack platform",
+  problem:
+    "Commuters in emerging economies often can't track buses, plan routes or know the exact fare. That wastes time and makes transit unreliable.",
+  solution:
+    "Built GPS tracking for drivers, a rider app with bus locations, arrival times and fares, and a fleet dashboard. Riders, drivers and city planners use one connected system.",
+  impact:
+    "Riders can track buses, plan routes and see fares. Drivers get route optimization, work tools and better income opportunities. City planners get data for infrastructure decisions.",
+  tech: [
+    "React",
+    "Next.js",
+    "Node.js",
+    "PostgreSQL",
+    "Real-time GPS",
+    "Mobile App (Android)",
+    "Admin Dashboard",
+  ],
+  url: "https://www.peseros.com",
+  images: ["/peseros-screenshot.png"],
+};
+
+const ordinex: Project = {
+  name: "Ordinex",
+  summary: "Universal checkout widget",
+  category: "SaaS product",
+  problem:
+    "Businesses that wanted online orders faced complex integrations, custom code and design conflicts. Adding checkout could mean rebuilding the whole store.",
+  solution:
+    "A checkout widget installed with one script. It uses AI to detect products on a page and adds a cart without breaking the design. Shadow DOM keeps its styles separate.",
+  impact:
+    "Businesses can take orders in seconds instead of weeks. They paste one script tag, and the widget finds the products and adds checkout.",
+  tech: [
+    "JavaScript",
+    "AI/ML",
+    "Shadow DOM",
+    "Webhooks",
+    "Real-time Dashboard",
+    "Payment Processing",
+  ],
+  url: "https://ordinex.vercel.app",
+  images: ["/ordinex-screenshot.png"],
+};
+
+const molten: Project = {
+  name: "Molten Cloud",
+  summary: "Media rights platform",
+  category: "Enterprise SaaS",
+  problem:
+    "Media and entertainment companies ran rights, royalties and content in separate systems. Manual work slowed them down and cost revenue.",
+  solution:
+    "An AI-powered cloud platform for rights management, one-click royalty calculation and content operations, shared by producers, distributors and streamers.",
+  impact:
+    "Used by companies on 6 continents. Clients report 3 to 5 times faster delivery, 15% lower staff costs and the capacity to grow their libraries 2.5 times. It manages billions of rights and petabytes of content.",
+  tech: [
+    "AI/ML",
+    "Cloud Infrastructure",
+    "Enterprise Architecture",
+    "Workflow Automation",
+    "Data Integration",
+  ],
+  url: "https://www.moltencloud.com",
+  images: ["/molten-screenshot.png"],
+  note: "Team project. I contribute to core platform development.",
+};
+
+const daylyBread: Project = {
+  name: "DaylyBread",
+  summary: "AI-powered Bible platform",
+  category: "AI content platform",
+  problem:
+    "Billions of people couldn't read the Bible in their native language. Existing platforms lacked AI features and broad language support.",
+  solution:
+    "A Bible app with AI study features in over 2,000 languages and 7,000 versions, built for underserved and emerging faith communities.",
+  impact:
+    "Millions of people who had no digital Bible in their native language now have one.",
+  tech: [
+    "AI/ML",
+    "Next.js",
+    "TypeScript",
+    "Multilingual Support",
+  ],
+  url: "https://www.daylybread.com",
+  images: ["/daylybread-screenshot-1.png", "/daylybread-screenshot-2.png"],
+};
+
+const tabs = [
+  { id: "problem", label: "Problem" },
+  { id: "solution", label: "Solution" },
+  { id: "impact", label: "Impact" },
+] as const;
+
+function Details({ project }: { project: Project }) {
   return (
-    <Section id="work" className="bg-background-secondary/50 relative">
-      {/* Terminal prompt decoration - responsive */}
-      <motion.div
-        className="absolute top-6 md:top-10 left-4 md:left-10 font-mono text-accent/20 text-[9px] md:text-sm pointer-events-none select-none"
-        animate={{ opacity: [0.2, 0.4, 0.2] }}
-        transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <div className="hidden sm:block">$ cd ~/projects</div>
-        <div className="sm:hidden">$ ls</div>
-        <div className="mt-0.5 md:mt-1 hidden sm:block">$ ls -la</div>
-        <div className="mt-0.5 md:mt-1 text-accent/30">▊</div>
-      </motion.div>
+    <div className="flex flex-1 flex-col gap-5 px-3 pb-3 pt-6">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h3 className="text-2xl font-bold tracking-[-0.025em]">
+            {project.name}
+          </h3>
+          <p className="mt-1 text-muted">
+            {project.summary}
+            <span className="sr-only">, {project.category}</span>
+          </p>
+        </div>
+        <PillLink href={project.url} external quiet>
+          Visit<span className="sr-only"> {project.name}</span>
+        </PillLink>
+      </div>
 
-      {/* Code comment decoration - responsive */}
-      <motion.div
-        className="absolute top-6 md:top-10 right-4 md:right-10 font-mono text-accent/15 text-[8px] md:text-xs pointer-events-none select-none"
-        animate={{ opacity: [0.15, 0.25, 0.15] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <div className="hidden sm:block">{"/* Building the future"}</div>
-        <div className="sm:hidden">{"/* Ship it */"}</div>
-        <div className="ml-3 hidden sm:block">{" one commit at a time */"}</div>
-      </motion.div>
+      <Tabs defaultSelectedKey="solution" className="w-full">
+        <Tabs.ListContainer>
+          <Tabs.List aria-label={`${project.name} case study`}>
+            {tabs.map((tab) => (
+              <Tabs.Tab key={tab.id} id={tab.id}>
+                {tab.label}
+                <Tabs.Indicator />
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
+        </Tabs.ListContainer>
+        {/* Panels share one grid cell, so switching tabs never shifts the layout
+            and all three stay in the HTML for search engines. */}
+        <div className="grid">
+          {tabs.map((tab) => (
+            <Tabs.Panel
+              key={tab.id}
+              id={tab.id}
+              shouldForceMount
+              className="col-start-1 row-start-1 mt-2 px-1 py-0 leading-relaxed text-muted data-[inert]:invisible"
+            >
+              {project[tab.id]}
+            </Tabs.Panel>
+          ))}
+        </div>
+      </Tabs>
 
-      <SectionHeader
-        eyebrow="Selected Work"
-        title="Projects That Made an Impact"
-        description="Each project started with a real problem and ended with measurable results."
+      <p className="mt-auto pt-1 text-sm text-muted">
+        Built with {new Intl.ListFormat("en").format(project.tech)}.
+      </p>
+
+      {project.note && <p className="text-sm text-muted">{project.note}</p>}
+    </div>
+  );
+}
+
+/* Every project gets the same frame, so the grid lines up. */
+function Media({ project }: { project: Project }) {
+  const isPhone = project.images.length > 1;
+
+  return (
+    <a
+      href={project.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      tabIndex={-1}
+      className={`relative block aspect-[16/10] overflow-hidden rounded-2xl ${
+        isPhone
+          ? "flex items-start justify-center gap-4 bg-accent px-6 pt-8"
+          : "bg-surface-secondary"
+      }`}
+    >
+      {isPhone ? (
+        project.images.map((src, i) => (
+          <Image
+            key={src}
+            src={src}
+            alt={`${project.name} mobile screenshot ${i + 1}`}
+            width={412}
+            height={908}
+            sizes="200px"
+            className={`h-auto w-[34%] rounded-2xl shadow-overlay ${i ? "mt-8" : ""}`}
+          />
+        ))
+      ) : (
+        <Image
+          src={project.images[0]}
+          alt={`${project.name} screenshot`}
+          fill
+          sizes="(max-width: 1024px) 100vw, 540px"
+          className="object-cover object-left-top"
+        />
+      )}
+    </a>
+  );
+}
+
+export function Work() {
+  return (
+    <Section id="work">
+      <SectionIntro
+        label="Selected work"
+        title="Products I've worked on"
+        lead="Urban mobility, online checkout, media rights and a Bible app."
       />
 
-      <div className="space-y-20">
-        {projects.map((project, index) => (
-          <motion.article
-            key={project.title}
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.6, delay: index * 0.1 }}
-            className="group"
-          >
-            <div
-              className={`grid lg:grid-cols-2 gap-8 lg:gap-12 items-center ${
-                index % 2 === 1 ? "lg:grid-flow-dense" : ""
-              }`}
-            >
-              {/* Image/Visual */}
-              <div className={index % 2 === 1 ? "lg:col-start-2" : ""}>
-                {"images" in project ? (
-                  // Multiple images in one container
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block relative aspect-[4/3] rounded-2xl overflow-hidden bg-background-tertiary border border-border group-hover:border-accent transition-all duration-500 group/image"
-                  >
-                    {/* Side by side images container */}
-                    <div className="relative h-full flex items-center justify-center p-4 gap-4">
-                      {project.images &&
-                        project.images.map((imageSrc, imgIndex) => (
-                          <div
-                            key={imgIndex}
-                            className="relative h-full flex-shrink-0"
-                          >
-                            <Image
-                              src={imageSrc}
-                              alt={`${project.title} screenshot ${
-                                imgIndex + 1
-                              }`}
-                              width={400}
-                              height={800}
-                              className="h-full w-auto object-contain rounded-lg shadow-lg"
-                              sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 20vw"
-                            />
-                          </div>
-                        ))}
-                    </div>
-
-                    {/* Overlay on hover */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/0 to-background/0 opacity-0 group-hover/image:opacity-100 transition-opacity duration-500 pointer-events-none" />
-
-                    {/* Hover Content */}
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/image:opacity-100 transition-opacity duration-500 pointer-events-none">
-                      <div className="text-center p-8">
-                        <div className="w-16 h-16 rounded-2xl bg-background/80 backdrop-blur-sm border border-border flex items-center justify-center mx-auto mb-4 group-hover/image:scale-110 transition-transform duration-500">
-                          <ExternalLink className="w-8 h-8 text-accent" />
-                        </div>
-                        <div className="mt-2 text-sm text-accent font-medium">
-                          View Project →
-                        </div>
-                      </div>
-                    </div>
-                  </a>
-                ) : (
-                  // Single image layout
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block relative aspect-[4/3] rounded-2xl overflow-hidden bg-background-tertiary border border-border group-hover:border-accent transition-all duration-500 group/image"
-                  >
-                    {/* Project Screenshot */}
-                    <Image
-                      src={project.image}
-                      alt={`${project.title} screenshot`}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover/image:scale-105"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    />
-
-                    {/* Overlay on hover */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/0 to-background/0 opacity-0 group-hover/image:opacity-100 transition-opacity duration-500" />
-
-                    {/* Hover Content */}
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/image:opacity-100 transition-opacity duration-500">
-                      <div className="text-center p-8">
-                        <div className="w-16 h-16 rounded-2xl bg-background/80 backdrop-blur-sm border border-border flex items-center justify-center mx-auto mb-4 group-hover/image:scale-110 transition-transform duration-500">
-                          <ExternalLink className="w-8 h-8 text-accent" />
-                        </div>
-                        <div className="mt-2 text-sm text-accent font-medium">
-                          View Project →
-                        </div>
-                      </div>
-                    </div>
-                  </a>
-                )}
-              </div>
-
-              {/* Content */}
-              <div
-                className={
-                  index % 2 === 1 ? "lg:col-start-1 lg:row-start-1" : ""
-                }
-              >
-                <div className="flex items-center gap-2">
-                  <span className="text-accent/50 font-mono text-xs">$</span>
-                  <span className="text-accent text-sm font-medium tracking-wider uppercase">
-                    {project.category}
-                  </span>
-                </div>
-                <h3 className="text-2xl md:text-3xl font-bold text-foreground mt-2 mb-6">
-                  {project.title}
-                </h3>
-
-                <div className="space-y-6">
-                  <div>
-                    <h4 className="text-sm font-semibold text-foreground-muted uppercase tracking-wider mb-2">
-                      The Problem
-                    </h4>
-                    <p className="text-foreground-muted leading-relaxed">
-                      {project.problem}
-                    </p>
-                  </div>
-
-                  <div>
-                    <h4 className="text-sm font-semibold text-foreground-muted uppercase tracking-wider mb-2">
-                      The Solution
-                    </h4>
-                    <p className="text-foreground-muted leading-relaxed">
-                      {project.solution}
-                    </p>
-                  </div>
-
-                  <div>
-                    <h4 className="text-sm font-semibold text-foreground-muted uppercase tracking-wider mb-2">
-                      Impact
-                    </h4>
-                    <p className="text-foreground leading-relaxed font-medium">
-                      {project.impact}
-                    </p>
-                  </div>
-
-                  {/* Tech Stack */}
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    {project.tech.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-3 py-1 text-xs font-medium rounded-full bg-background-tertiary border border-border text-foreground-muted"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* Project Link */}
-                  {project.url && (
-                    <div className="pt-4">
-                      <a
-                        href={project.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-accent hover:text-accent-hover transition-colors font-medium text-sm"
-                      >
-                        Visit Project
-                        <ExternalLink className="w-4 h-4" />
-                      </a>
-                    </div>
-                  )}
-
-                  {/* Team Note */}
-                  {project.note && (
-                    <p className="text-xs text-foreground-subtle italic pt-2">
-                      {project.note}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </motion.article>
+      <div className="grid gap-5 lg:grid-cols-2">
+        {[peseros, ordinex, molten, daylyBread].map((project, i) => (
+          <Rise key={project.name} delay={cascade(i % 2)}>
+            <Card className="h-full gap-0 p-3">
+              <Media project={project} />
+              <Details project={project} />
+            </Card>
+          </Rise>
         ))}
       </div>
     </Section>
   );
-};
-
-export { Work };
+}

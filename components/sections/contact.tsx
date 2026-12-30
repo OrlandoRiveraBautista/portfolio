@@ -1,251 +1,198 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Send, Mail, MapPin, Loader2, CheckCircle } from "lucide-react";
-import { Section, SectionHeader } from "@/components/ui/section";
-import { Button } from "@/components/ui/button";
-import { Input, Textarea } from "@/components/ui/input";
+import { CheckIcon } from "@animateicons/react/lucide/check-icon";
+import { CopyIcon } from "@animateicons/react/lucide/copy-icon";
+import { SendIcon } from "@animateicons/react/lucide/send-icon";
+import {
+  Alert,
+  Button,
+  Card,
+  FieldError,
+  Form,
+  Input,
+  Label,
+  Spinner,
+  TextArea,
+  TextField,
+} from "@heroui/react";
+import { headingClass, Label as SectionLabel, Section } from "../section";
+import { useHoverIcon } from "../use-hover-icon";
+import { Rise, SplitTitle } from "../entrance";
 
-const Contact = () => {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [error, setError] = useState("");
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
+const EMAIL = "orlandovaluta@hotmail.com";
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setError("");
+function CopyEmail() {
+  const [copied, setCopied] = useState(false);
+  const { ref, hoverProps } = useHoverIcon();
+  const Icon = copied ? CheckIcon : CopyIcon;
+
+  const copy = async () => {
+    await navigator.clipboard.writeText(EMAIL);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <Button
+      isIconOnly
+      size="sm"
+      variant="ghost"
+      aria-label={copied ? "Email address copied" : "Copy email address"}
+      onPress={copy}
+      {...hoverProps}
+    >
+      <Icon ref={ref} size={16} className="inline-flex" />
+    </Button>
+  );
+}
+
+function ContactForm() {
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
+    "idle"
+  );
+  const { ref, hoverProps } = useHoverIcon();
+  const isSending = status === "sending";
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.currentTarget));
+    setStatus("sending");
 
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
       });
-
-      if (!response.ok) {
-        throw new Error("Failed to send message");
-      }
-
-      setIsSubmitted(true);
-      setFormData({ name: "", email: "", message: "" });
-    } catch (err) {
-      setError(
-        "Failed to send message. Please try again or email me directly."
-      );
-      console.error("Error submitting form:", err);
-    } finally {
-      setIsSubmitting(false);
+      if (!response.ok) throw new Error("Failed to send message");
+      setStatus("sent");
+    } catch (error) {
+      console.error("Error submitting form:", error);
+      setStatus("error");
     }
   };
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
-  };
+  if (status === "sent") {
+    return (
+      <div role="status" className="flex flex-col items-center py-14 text-center">
+        <h3 className="text-2xl font-semibold tracking-[-0.02em]">
+          Message sent
+        </h3>
+        <p className="mt-2 text-muted">
+          I&apos;ll get back to you soon.
+        </p>
+        <Button
+          className="mt-6"
+          variant="tertiary"
+          onPress={() => setStatus("idle")}
+        >
+          Send another message
+        </Button>
+      </div>
+    );
+  }
 
   return (
-    <Section id="contact" className="bg-background-secondary/50 relative overflow-hidden">
-      {/* Circuit Board Pattern */}
-      <div className="absolute inset-0 opacity-5 pointer-events-none">
-        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="circuit" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
-              <circle cx="50" cy="50" r="2" fill="currentColor" className="text-accent" />
-              <line x1="50" y1="50" x2="100" y2="50" stroke="currentColor" strokeWidth="1" className="text-accent" />
-              <line x1="50" y1="50" x2="50" y2="0" stroke="currentColor" strokeWidth="1" className="text-accent" />
-              <circle cx="25" cy="25" r="1.5" fill="currentColor" className="text-accent" />
-              <circle cx="75" cy="75" r="1.5" fill="currentColor" className="text-accent" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#circuit)" />
-        </svg>
+    <Form onSubmit={submit} className="flex flex-col gap-5">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <TextField name="name" isRequired variant="secondary" autoComplete="name">
+          <Label>Name</Label>
+          <Input />
+          <FieldError />
+        </TextField>
+        <TextField
+          name="email"
+          type="email"
+          isRequired
+          variant="secondary"
+          autoComplete="email"
+        >
+          <Label>Email</Label>
+          <Input placeholder="you@example.com" />
+          <FieldError />
+        </TextField>
       </div>
+      <TextField name="message" isRequired variant="secondary">
+        <Label>Message</Label>
+        <TextArea rows={5} className="resize-none" />
+        <FieldError />
+      </TextField>
 
-      {/* Floating brackets - responsive */}
-      <motion.div
-        className="absolute top-16 md:top-20 left-4 md:left-10 text-accent/20 font-mono text-3xl md:text-6xl pointer-events-none select-none"
-        animate={{ y: [0, -10, 0], rotate: [0, 5, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+      {status === "error" && (
+        <Alert status="danger">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>Your message was not sent</Alert.Title>
+            <Alert.Description>
+              Try again, or email me at {EMAIL}.
+            </Alert.Description>
+          </Alert.Content>
+        </Alert>
+      )}
+
+      <Button
+        type="submit"
+        size="lg"
+        fullWidth
+        isPending={isSending}
+        {...hoverProps}
       >
-        {"["}
-      </motion.div>
-      <motion.div
-        className="absolute bottom-16 md:bottom-20 right-4 md:right-10 text-accent/20 font-mono text-3xl md:text-6xl pointer-events-none select-none"
-        animate={{ y: [0, 10, 0], rotate: [0, -5, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-      >
-        {"]"}
-      </motion.div>
+        {isSending ? (
+          <>
+            <Spinner color="current" size="sm" />
+            Sending
+          </>
+        ) : (
+          <>
+            Send message
+            <SendIcon ref={ref} size={18} className="inline-flex" />
+          </>
+        )}
+      </Button>
+    </Form>
+  );
+}
 
-      <SectionHeader
-        eyebrow="Get in Touch"
-        title="Let's Build Something Great"
-        description="Have an idea, a problem, or just want to talk tech? I'd love to hear from you."
-      />
-
-      <div className="max-w-2xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="relative"
-        >
-          {/* Animated Glow Effect */}
-          <motion.div
-            className="absolute -inset-1 bg-gradient-to-r from-accent/20 via-orange-500/20 to-accent/20 rounded-3xl blur-xl"
-            animate={{
-              opacity: [0.3, 0.6, 0.3],
-              scale: [1, 1.02, 1],
-            }}
-            transition={{
-              duration: 4,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
+export function Contact() {
+  return (
+    <Section id="contact">
+      <div className="grid gap-12 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <Rise>
+            <SectionLabel>Contact me</SectionLabel>
+          </Rise>
+          <SplitTitle
+            text="Let's build something great"
+            delay={0.07}
+            className={headingClass}
           />
-
-          <div className="relative bg-background-secondary border border-border rounded-2xl p-8 md:p-10">
-            {isSubmitted ? (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="text-center py-12"
+          <Rise as="p" delay={0.28} className="mt-6 text-xl font-semibold leading-snug">
+            Have an idea or a problem?
+          </Rise>
+          <Rise as="p" delay={0.36} className="mt-2 leading-relaxed text-muted">
+            Send a message and I&apos;ll get back to you.
+          </Rise>
+          <Rise delay={0.44}>
+            <div className="mt-8 flex items-center gap-1">
+              <a
+                href={`mailto:${EMAIL}`}
+                className="min-w-0 break-all rounded-md font-medium underline-offset-4 hover:underline"
               >
-                <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto mb-6">
-                  <CheckCircle className="w-8 h-8 text-emerald-500" />
-                </div>
-                <h3 className="text-2xl font-semibold text-foreground mb-2">
-                  Message Sent!
-                </h3>
-                <p className="text-foreground-muted mb-6">
-                  Thanks for reaching out. I&apos;ll get back to you soon.
-                </p>
-                <Button variant="outline" onClick={() => setIsSubmitted(false)}>
-                  Send Another Message
-                </Button>
-              </motion.div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid sm:grid-cols-2 gap-6">
-                  <div>
-                    <label
-                      htmlFor="name"
-                      className="block text-sm font-medium text-foreground mb-2"
-                    >
-                      Name
-                    </label>
-                    <Input
-                      id="name"
-                      name="name"
-                      type="text"
-                      placeholder="Your name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="email"
-                      className="block text-sm font-medium text-foreground mb-2"
-                    >
-                      Email
-                    </label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      placeholder="you@example.com"
-                      value={formData.email}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-                </div>
+                {EMAIL}
+              </a>
+              <CopyEmail />
+            </div>
+            <p className="mt-3 text-muted">United States</p>
+          </Rise>
+        </div>
 
-                <div>
-                  <label
-                    htmlFor="message"
-                    className="block text-sm font-medium text-foreground mb-2"
-                  >
-                    Message
-                  </label>
-                  <Textarea
-                    id="message"
-                    name="message"
-                    placeholder="Tell me about your project, idea, or just say hello..."
-                    value={formData.message}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                {error && (
-                  <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-lg text-red-500 text-sm">
-                    {error}
-                  </div>
-                )}
-
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="w-full"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      Send Message
-                      <Send className="w-4 h-4" />
-                    </>
-                  )}
-                </Button>
-              </form>
-            )}
-          </div>
-        </motion.div>
-
-        {/* Contact Info */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex flex-wrap justify-center gap-8 mt-12 text-foreground-muted"
-        >
-          <a
-            href="mailto:orlandovaluta@hotmail.com"
-            className="flex items-center gap-2 hover:text-accent transition-colors"
-          >
-            <Mail className="w-4 h-4" />
-            <span>orlandovaluta@hotmail.com</span>
-          </a>
-          <div className="flex items-center gap-2">
-            <MapPin className="w-4 h-4" />
-            <span>United States</span>
-          </div>
-        </motion.div>
+        <Rise delay={0.2} className="lg:col-span-7">
+          <Card className="p-6 md:p-8">
+            <ContactForm />
+          </Card>
+        </Rise>
       </div>
     </Section>
   );
-};
-
-export { Contact };
+}
